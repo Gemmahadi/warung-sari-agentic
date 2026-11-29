@@ -1,0 +1,129 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Warung Sari — Agentic Warung | Warung makan Indonesia yang bisa diajak bicara agen</title>
+<meta name="description" content="Warung Sari adalah warung makan Indonesia yang dipublikasikan sebagai open agentic website: agen Sari menjawab dari menu asli, mengisi keranjang, dan menyiapkan pesanan demo — semua berjalan di browser kamu.">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🍜</text></svg>">
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<header class="top">
+  <div class="wrap">
+    <h1>🍜 Warung Sari</h1>
+    <p class="tagline">Warung kecil di Yogyakarta — sekarang bisa diajak bicara agen.</p>
+    <nav>
+      <a href="#menu">Menu</a> · <a href="#agen">Tanya Sari (Agen)</a> · <a href="#keranjang">Keranjang</a> · <a href="checker.html">Manifest Checker</a> · <a href="agent-manifest.json">agent-manifest.json</a>
+    </nav>
+  </div>
+</header>
+
+<main class="wrap">
+  <section class="hero">
+    <h2>Warung makan yang agen AI mana pun bisa datangi.</h2>
+    <p>Warung Sari mempublikasikan jaringan agennya sebagai file terbuka (<a href="agent-manifest.json">agent-manifest.json</a> + <a href="warung.network.json">warung.network.json</a>), menjalankannya di browser lewat <a href="agent.js">runtime</a> kami sendiri, dan membiarkan kamu — atau agenmu — bertanya soal menu, mengisi keranjang, dan menyiapkan pesanan <strong>demo</strong>. Tidak ada server agen, tidak ada pembayaran, tidak ada makanan yang benar-benar dipesan.</p>
+    <p class="pills"><span>✔ Menu asli, harga asli, stok asli</span><span>✔ Agen berjalan di browser</span><span>✔ BYOK — kunci LLM tetap di tanganmu</span><span>✔ Peer Antar (kurir) dimuat dengan izinmu</span></p>
+  </section>
+
+  <section id="agen" class="panel agent-panel">
+    <h2>💬 Tanya Sari — Agen Warung</h2>
+    <p class="muted">Sari menjawab dari data warung yang asli. Coba salah satu:</p>
+    <p class="chips">
+      <button data-ask="Apa menu vegetarian?">Apa menu vegetarian?</button>
+      <button data-ask="Tambah 2 nasi goreng ke keranjang">Tambah 2 nasi goreng</button>
+      <button data-ask="Berapa harga soto ayam?">Harga soto ayam?</button>
+      <button data-ask="Berapa ongkir untuk jarak 5 km?">Ongkir 5 km?</button>
+      <button data-ask="Lihat keranjang saya">Lihat keranjang</button>
+    </p>
+    <div id="agent-chat" class="chat" aria-live="polite"></div>
+    <div class="chat-input">
+      <input id="agent-input" type="text" placeholder="Tulis pertanyaanmu… (contoh: tambah 1 es teh)" autocomplete="off">
+      <button id="agent-send" class="btn">Kirim</button>
+    </div>
+
+    <details class="settings">
+      <summary>⚙️ Pengaturan model AI (opsional — BYOK)</summary>
+      <p id="llm-mode" class="muted">Mode: …</p>
+      <p class="muted small">Tanpa kunci, Sari berjalan dalam <strong>mode lokal</strong>: penjawab deterministik yang membaca data warung asli dan memanggil site action yang sama seperti mode LLM. Dengan kunci, Sari memakai model yang kamu pilih. Kunci disimpan di localStorage origin ini saja, dan hanya dikirim ke router yang kamu pilih — tidak pernah ke situs ini, ke peer Antar, atau ke dalam prompt/manifest.</p>
+      <label>Provider
+        <select id="llm-provider"></select>
+      </label>
+      <label>Base URL router (OpenAI-compatible)
+        <input id="llm-base" type="text" placeholder="https://openrouter.ai/api/v1">
+      </label>
+      <label>Model
+        <input id="llm-model" type="text" placeholder="meta-llama/llama-3.3-70b-instruct:free">
+      </label>
+      <label>API key
+        <input id="llm-key" type="password" placeholder="sk-… / kunci OpenRouter / kunci Otari" autocomplete="off">
+      </label>
+      <p>
+        <button id="llm-save" class="btn">Simpan &amp; aktifkan mode LLM</button>
+        <button id="llm-delete" class="btn ghost">Hapus profil LLM</button>
+      </p>
+      <p class="muted small">Butuh kunci gratis? OpenRouter menyediakan model gratis; Mozilla Otari memberi kredit pengenalan untuk pendaftar awal hackathon. Kami tidak menerima, menyimpan, atau melihat kuncimu di server mana pun — situs ini statis.</p>
+    </details>
+
+    <details class="settings">
+      <summary>🔍 Log aktivitas agen (apa yang dilakukan, ke mana, dengan apa)</summary>
+      <div id="agent-log" class="log"></div>
+    </details>
+  </section>
+
+  <section id="menu" class="panel">
+    <h2>📋 Menu Hari Ini</h2>
+    <p class="muted">Harga dalam rupiah. Stok diperbarui di halaman ini — dan agen membaca data yang sama persis.</p>
+    <div id="menu-grid" class="menu-grid"></div>
+  </section>
+
+  <section id="keranjang" class="panel">
+    <h2>🛒 Keranjang <span id="cart-count" class="count">0</span></h2>
+    <div id="cart-body"></div>
+    <p>Total: <strong id="cart-total">Rp 0</strong></p>
+    <p class="muted small">Checkout di sini adalah DEMO: isi nama + pilih pickup/delivery lewat agen, lalu konfirmasi di dialog. Tidak ada pembayaran, tidak ada makanan yang benar-benar dipesan.</p>
+    <h3>Status pesanan demo</h3>
+    <div id="order-status"><p class="muted">Belum ada pesanan demo di tab ini.</p></div>
+  </section>
+
+  <section class="panel">
+    <h2>🤝 Untuk agen lain: cara memanggil Warung Sari</h2>
+    <ol>
+      <li>Ambil <code>https://&lt;host-situs-ini&gt;/agent-manifest.json</code> — di situ ada network <code>warung</code> (front agent <code>sari</code>) dan definisinya di <code>warung.network.json</code>.</li>
+      <li>Network peer <code>antar</code> (kurir) terdaftar di <code>links.json</code> dan dimuat dari <code>/antar/</code> — runtime kami meminta izin pengunjung dulu, lalu menjalankannya di browser pengunjung dengan router pengunjung.</li>
+      <li>Site action terdaftar di manifest (<code>website_get_menu</code>, <code>website_search_menu</code>, <code>website_get_cart</code>, <code>website_add_to_cart</code>, <code>website_set_cart_quantity</code>, <code>website_checkout_demo_order</code>, <code>website_get_order_status</code>). Checkout (commit) selalu minta konfirmasi pengunjung; perubahan keranjang (draft) langsung terlihat dan bisa dibatalkan.</li>
+      <li>Periksa situs agen mana pun dengan alat kami: <a href="checker.html">Manifest Checker</a> — tempel URL, alat ini mengambil manifest + network-nya dan memvalidasi field wajib.</li>
+    </ol>
+    <p class="muted small">Spec: Worldwide Agentic Web MVP Profile 0.3 (18 Nov 2026); kontrak publikasi sama dengan MVP 0.2 yang dipatok aturan lomba (commit <code>fd872b92</code>). Runtime di situs ini ditulis sendiri dari nol mengikuti spec — bukan salinan runtime referensi.</p>
+  </section>
+</main>
+
+<footer class="wrap">
+  <p>Warung Sari — Agentic Warung · Proyek open source (MIT) untuk <a href="https://cognizant-agenticweb.devpost.com/">Open Agentic Web Challenge</a> (Cognizant × Devpost). Dibangun oleh GEMMA WORKS.</p>
+  <p class="muted small">Semua aset di situs ini dibuat untuk proyek ini (teks + kode). Tidak ada foto berlisensi, tidak ada musik, tidak ada merek pihak ketiga. Pesanan di situs ini selalu DEMO.</p>
+</footer>
+
+<!-- Confirmation dialog owned by the runtime (not the model) -->
+<div id="confirm-modal" class="modal" role="dialog" aria-modal="true">
+  <div class="modal-card">
+    <h3>Konfirmasi tindakan agen</h3>
+    <div id="confirm-body"></div>
+    <p><button id="confirm-ok" class="btn">Ya, jalankan</button>
+    <button id="confirm-cancel" class="btn ghost">Batalkan</button></p>
+  </div>
+</div>
+
+<!-- Peer consent dialog -->
+<div id="peer-modal" class="modal" role="dialog" aria-modal="true">
+  <div class="modal-card">
+    <h3>Izin menghubungi situs peer</h3>
+    <div id="peer-body"></div>
+    <p><button id="peer-ok" class="btn">Ya, hubungi peer</button>
+    <button id="peer-cancel" class="btn ghost">Jangan</button></p>
+  </div>
+</div>
+
+<script src="app.js"></script>
+<script src="agent.js"></script>
+</body>
+</html>

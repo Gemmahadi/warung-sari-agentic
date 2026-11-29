@@ -1,0 +1,189 @@
+{
+  "actions": [
+    {
+      "description": "Read the full current menu with prices (IDR), dietary tags, spice level, and live stock.",
+      "effect": "read",
+      "input_schema": {
+        "properties": {},
+        "type": "object"
+      },
+      "name": "website_get_menu"
+    },
+    {
+      "description": "Search the menu by keyword, dietary tag (vegetarian), max spice level, or max price in IDR.",
+      "effect": "read",
+      "input_schema": {
+        "properties": {
+          "max_price": {
+            "minimum": 0,
+            "type": "integer"
+          },
+          "max_spice": {
+            "maximum": 3,
+            "minimum": 0,
+            "type": "integer"
+          },
+          "query": {
+            "description": "Free-text keyword, e.g. 'ayam', 'pedas', 'teh'",
+            "type": "string"
+          },
+          "vegetarian": {
+            "type": "boolean"
+          }
+        },
+        "type": "object"
+      },
+      "name": "website_search_menu"
+    },
+    {
+      "description": "Read the current cart with items, quantities, and total in IDR.",
+      "effect": "read",
+      "input_schema": {
+        "properties": {},
+        "type": "object"
+      },
+      "name": "website_get_cart"
+    },
+    {
+      "description": "Add a menu item to the visitor's cart. Fails closed when the item is out of stock or the quantity exceeds stock.",
+      "effect": "draft",
+      "input_schema": {
+        "properties": {
+          "item_id": {
+            "description": "Menu item id, e.g. 'nasi-goreng'",
+            "type": "string"
+          },
+          "quantity": {
+            "maximum": 20,
+            "minimum": 1,
+            "type": "integer"
+          }
+        },
+        "required": [
+          "item_id",
+          "quantity"
+        ],
+        "type": "object"
+      },
+      "name": "website_add_to_cart"
+    },
+    {
+      "description": "Set the quantity of a cart line (0 removes it).",
+      "effect": "draft",
+      "input_schema": {
+        "properties": {
+          "item_id": {
+            "type": "string"
+          },
+          "quantity": {
+            "maximum": 20,
+            "minimum": 0,
+            "type": "integer"
+          }
+        },
+        "required": [
+          "item_id",
+          "quantity"
+        ],
+        "type": "object"
+      },
+      "name": "website_set_cart_quantity"
+    },
+    {
+      "description": "Place a DEMO order from the current cart (pickup or delivery). No payment is collected and no food is ordered. Requires the visitor to review and confirm in the browser dialog first.",
+      "effect": "commit",
+      "input_schema": {
+        "properties": {
+          "address": {
+            "description": "Required for delivery",
+            "type": "string"
+          },
+          "fulfillment": {
+            "enum": [
+              "pickup",
+              "delivery"
+            ],
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          },
+          "notes": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "name",
+          "fulfillment"
+        ],
+        "type": "object"
+      },
+      "name": "website_checkout_demo_order"
+    },
+    {
+      "description": "Read the status of the latest demo order placed in this tab.",
+      "effect": "read",
+      "input_schema": {
+        "properties": {},
+        "type": "object"
+      },
+      "name": "website_get_order_status"
+    }
+  ],
+  "allowed_peers": [
+    "./antar/"
+  ],
+  "brand": {
+    "name": "Warung Sari",
+    "tagline": "Warung kecil, agen terbuka."
+  },
+  "links": "links.json",
+  "mcp": "agent-mcp.json",
+  "networks": [
+    {
+      "description": "Front agent Sari with a menu specialist and an order specialist for Warung Sari.",
+      "front_man": "sari",
+      "hocon": "warung.network.json",
+      "name": "warung"
+    }
+  ],
+  "peer_policy": "listed",
+  "router": {
+    "byok": {
+      "description": "Optional Bring-Your-Own-Key. The visitor picks an OpenAI-compatible router (OpenRouter, Mozilla Otari, or a custom endpoint), model, and key. The key stays in the visitor's browser and is sent only to the selected router — never to this site, to a peer site, or inside prompts, manifests, or tool arguments.",
+      "providers": [
+        {
+          "base_url": "https://openrouter.ai/api/v1",
+          "default_model": "meta-llama/llama-3.3-70b-instruct:free",
+          "id": "openrouter",
+          "label": "OpenRouter"
+        },
+        {
+          "base_url": "https://api.otari.ai/v1",
+          "default_model": "otari-default",
+          "id": "otari",
+          "label": "Mozilla Otari"
+        },
+        {
+          "base_url": "",
+          "default_model": "",
+          "id": "custom",
+          "label": "Custom OpenAI-compatible endpoint"
+        }
+      ]
+    },
+    "default": {
+      "description": "No model call. When no visitor key is configured, the runtime runs a deterministic, rule-based responder that grounds every answer in live site state and calls the same registered site actions as the LLM path. Configure a key below to upgrade to LLM mode.",
+      "type": "local-deterministic"
+    }
+  },
+  "site": {
+    "description": "A small Indonesian eatery (warung makan) published as an open agentic website. Visitors chat with the warung's agent network, which answers from the real menu, updates the real cart, and prepares a demo order. A delivery-partner network is loaded as a peer, with visitor consent.",
+    "homepage": "index.html",
+    "license": "MIT",
+    "name": "Warung Sari — Agentic Warung",
+    "spec": "worldwide-agentic-web-mvp-0.3",
+    "spec_pinned": "MVP Profile 0.2 (commit fd872b9221aeb8ff762b75a5badbf84b23c133cc) — publication contract unchanged in 0.3"
+  },
+  "version": 1
+}

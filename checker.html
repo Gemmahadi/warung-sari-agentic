@@ -1,0 +1,96 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Manifest Checker — Warung Sari tools</title>
+<meta name="description" content="Check whether a website publishes a conforming open agentic web bundle: agent-manifest.json, resolved network definition, links, and runtime files.">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🔍</text></svg>">
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<header class="top"><div class="wrap">
+  <h1>🔍 Manifest Checker</h1>
+  <p class="tagline">A small community tool from the Warung Sari project: paste an agentic site URL, get a pass/fail report on its public bundle.</p>
+  <nav><a href="index.html">← Warung Sari</a></nav>
+</div></header>
+<main class="wrap">
+  <section class="panel">
+    <p>Paste the base URL of an agentic website (the folder that holds its <code>agent-manifest.json</code>). The checker fetches the manifest, each network definition it points to, and <code>links.json</code> — from <em>your</em> browser, so it only works when the site allows cross-origin reads (CORS) or is same-origin.</p>
+    <div class="chat-input">
+      <input id="check-url" type="text" placeholder="https://example.com/  atau  http://localhost:8000/" value="">
+      <button id="check-run" class="btn">Check</button>
+    </div>
+    <p><button class="btn ghost" id="check-self">Check this site (Warung Sari)</button></p>
+    <div id="check-out" class="chat" style="min-height:120px"><p class="muted">No check run yet.</p></div>
+    <h3>What it checks</h3>
+    <ol>
+      <li><code>agent-manifest.json</code> is reachable and parses as JSON.</li>
+      <li>It lists ≥1 network with <code>name</code>, <code>front_man</code>, and <code>hocon</code>.</li>
+      <li>Each network definition resolves, parses, has <code>metadata.name</code> + <code>front_man</code>, unique agent/tool names, and a front agent that exists.</li>
+      <li>Every tool reference in every agent resolves to a local agent, a declared site action, a peer in <code>links.json</code>, or an http(s) MCP URL.</li>
+      <li><code>links.json</code> is reachable and parses (peer bindings).</li>
+      <li>It reports which peer origins the manifest allows (<code>peer_policy</code> / <code>allowed_peers</code>).</li>
+    </ol>
+    <p class="muted small">This is a static conformance aid, not an official validator. A pass here means the public bundle is well-formed and resolvable; it does not prove the agents behave correctly. CORS failures are reported as such — the target site must permit browser reads for a cross-origin check.</p>
+  </section>
+</main>
+<footer class="wrap"><p class="muted small">Manifest Checker — Warung Sari (MIT). Part of the Open Agentic Web Challenge entry by GEMMA WORKS.</p></footer>
+<script>
+"use strict";
+const out = document.getElementById("check-out");
+const rows = [];
+function row(ok, text) {
+  rows.push({ ok, text });
+  out.innerHTML = rows.map((r) => `<div class="msg ${r.ok ? "msg-agent" : "msg-user"}" style="max-width:100%">${r.ok ? "✅" : "❌"} ${r.text}</div>`).join("");
+}
+async function getJSON(url) {
+  const res = await fetch(url, { headers: { Accept: "application/json" } });
+  if (!res.ok) throw new Error("HTTP " + res.status);
+  return res.json();
+}
+async function run() {
+  rows.length = 0; out.innerHTML = "";
+  let base = document.getElementById("check-url").value.trim();
+  if (!base) { row(false, "Isi URL dulu."); return; }
+  if (!base.endsWith("/")) base += "/";
+  let man;
+  try { man = await getJSON(base + "agent-manifest.json"); row(true, "agent-manifest.json reachable + valid JSON"); }
+  catch (e) { row(false, "agent-manifest.json gagal: " + e.message + " (mungkin CORS atau file tidak ada)"); return; }
+  if (!Array.isArray(man.networks) || !man.networks.length) { row(false, "manifest.networks kosong"); return; }
+  row(true, `Manifest lists ${man.networks.length} network(s): ${man.networks.map((n) => n.name).join(", ")}`);
+  row(true, `peer_policy: ${man.peer_policy || "(tidak dinyatakan)"}; allowed_peers: ${(man.allowed_peers || []).join(", ") || "(tidak ada)"}`);
+  let links = null;
+  try { links = await getJSON(base + (man.links || "links.json")); row(true, "links.json reachable + valid JSON"); }
+  catch (e) { row(false, "links.json gagal: " + e.message); }
+  const actions = new Set((man.actions || []).map((a) => a.name));
+  for (const n of man.networks) {
+    if (!n.name || !n.front_man || !n.hocon) { row(false, `Network '${n.name || "?"}' tidak lengkap (name/front_man/hocon).`); continue; }
+    let net;
+    try { net = await getJSON(new URL(n.hocon, base).href); row(true, `Network '${n.name}': definisi ter-resolve (${n.hocon})`); }
+    catch (e) { row(false, `Network '${n.name}': gagal mengambil ${n.hocon}: ${e.message}`); continue; }
+    const names = new Set((net.tools || []).map((t) => t.name));
+    if (names.size !== (net.tools || []).length) row(false, `Network '${n.name}': ada nama agen/tool duplikat.`);
+    if (!names.has(net.metadata?.front_man)) { row(false, `Network '${n.name}': front_man '${net.metadata?.front_man}' tidak ada.`); continue; }
+    row(true, `Network '${n.name}': front_man '${net.metadata.front_man}' ada; ${(net.tools || []).length} agen/tool.`);
+    const peerMap = (links?.networks?.[n.name]) || {};
+    let bad = 0;
+    (net.tools || []).forEach((t) => (t.tools || []).forEach((ref) => {
+      if (typeof ref === "string") {
+        if (!(names.has(ref) || actions.has(ref) || Object.prototype.hasOwnProperty.call(peerMap, ref))) { row(false, `'${t.name}' merujuk '${ref}' yang tidak dikenal.`); bad++; }
+      } else if (ref?.url) {
+        if (!/^https?:\/\//.test(ref.url)) { row(false, `'${t.name}' punya URL MCP bukan http(s).`); bad++; }
+      }
+    }));
+    if (!bad) row(true, `Network '${n.name}': semua referensi tool ter-resolve.`);
+  }
+  row(true, "Selesai. ✅ = lolos cek ini; ❌ = perbaiki sebelum submit.");
+}
+document.getElementById("check-run").onclick = run;
+document.getElementById("check-self").onclick = () => {
+  document.getElementById("check-url").value = window.location.origin + window.location.pathname.replace(/[^/]*$/, "");
+  run();
+};
+</script>
+</body>
+</html>

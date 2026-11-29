@@ -1,0 +1,52 @@
+:root { --bg:#fff8ec; --ink:#2b2118; --accent:#b45309; --accent2:#166534; --card:#fff; --line:#e7d9bd; --muted:#6b5d4f; }
+* { box-sizing:border-box; }
+body { margin:0; background:var(--bg); color:var(--ink); font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif; line-height:1.55; }
+.wrap { max-width:960px; margin:0 auto; padding:0 16px; }
+.top { background:#7c2d12; color:#fff; padding:18px 0 14px; }
+.top h1 { margin:0; font-size:1.9rem; }
+.top .tagline { margin:2px 0 8px; opacity:.92; }
+.top nav a { color:#fde68a; }
+a { color:var(--accent); }
+.hero { padding:18px 0 6px; }
+.pills span { display:inline-block; background:#fef3c7; border:1px solid var(--line); border-radius:999px; padding:3px 10px; margin:2px 4px 2px 0; font-size:.9rem; }
+.panel { background:var(--card); border:1px solid var(--line); border-radius:12px; padding:18px; margin:18px 0; }
+h2 { margin-top:0; }
+.muted { color:var(--muted); }
+.small { font-size:.88rem; }
+.btn { background:var(--accent); color:#fff; border:0; border-radius:8px; padding:9px 16px; cursor:pointer; font-size:1rem; }
+.btn.ghost { background:#fff; color:var(--ink); border:1px solid var(--line); }
+.btn.small { padding:6px 10px; font-size:.9rem; }
+.btn:disabled { opacity:.45; cursor:not-allowed; }
+.chips button { background:#ffedd5; border:1px solid var(--line); border-radius:999px; padding:6px 12px; margin:2px 4px 2px 0; cursor:pointer; }
+.chat { border:1px solid var(--line); border-radius:10px; min-height:220px; max-height:380px; overflow-y:auto; padding:12px; background:#fffdf6; }
+.msg { margin:8px 0; padding:9px 12px; border-radius:10px; max-width:88%; white-space:pre-wrap; }
+.msg-user { background:#dbeafe; margin-left:auto; text-align:right; }
+.msg-agent { background:#fef3c7; }
+.chat-input { display:flex; gap:8px; margin-top:10px; }
+.chat-input input { flex:1; padding:10px; border:1px solid var(--line); border-radius:8px; font-size:1rem; }
+.settings { margin-top:14px; border-top:1px solid var(--line); padding-top:10px; }
+.settings label { display:block; margin:8px 0; font-weight:600; }
+.settings input, .settings select { display:block; width:100%; padding:9px; margin-top:4px; border:1px solid var(--line); border-radius:8px; font-size:1rem; }
+.log { font-family:ui-monospace,Menlo,monospace; font-size:.82rem; background:#1c1917; color:#d6d3d1; border-radius:8px; padding:10px; max-height:220px; overflow-y:auto; }
+.log-error { color:#fca5a5; } .log-peer { color:#93c5fd; } .log-consent { color:#fcd34d; }
+.menu-grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(250px,1fr)); gap:14px; }
+.dish { border:1px solid var(--line); border-radius:10px; padding:14px; background:#fffdf6; }
+.dish.out { opacity:.6; }
+.dish h3 { margin:0 0 4px; }
+.dish-desc { margin:0 0 8px; font-size:.93rem; }
+.dish-meta { margin:0 0 8px; }
+.tag { display:inline-block; background:#e7e5e4; border-radius:999px; padding:2px 8px; font-size:.8rem; margin-right:4px; }
+.tag.veg { background:#dcfce7; } .tag.low { background:#fee2e2; } .tag.out-tag { background:#fecaca; }
+.dish-foot { display:flex; justify-content:space-between; align-items:baseline; }
+.stock { font-size:.85rem; color:var(--muted); }
+.cart-line { display:flex; justify-content:space-between; gap:10px; padding:8px 0; border-bottom:1px dashed var(--line); }
+.cart-line .qty button { padding:2px 9px; border:1px solid var(--line); background:#fff; border-radius:6px; cursor:pointer; }
+.count { background:var(--accent2); color:#fff; border-radius:999px; padding:1px 10px; font-size:1rem; }
+.order-card { background:#f0fdf4; border:1px solid #bbf7d0; border-radius:8px; padding:10px; }
+.modal { display:none; position:fixed; inset:0; background:rgba(0,0,0,.55); z-index:50; align-items:center; justify-content:center; padding:16px; }
+.modal.open { display:flex; }
+.modal-card { background:#fff; border-radius:12px; padding:20px; max-width:520px; width:100%; }
+.modal-card pre { background:#f5f5f4; padding:10px; border-radius:8px; overflow-x:auto; }
+footer { padding:20px 0 30px; }
+code { background:#f5f5f4; padding:1px 5px; border-radius:5px; }
+@media (max-width:600px){ .chat-input { flex-direction:column; } .msg { max-width:100%; } }
