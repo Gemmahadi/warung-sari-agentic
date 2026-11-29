@@ -19,7 +19,11 @@ the agent, and any visiting agent all read. If the dish is out of stock
 (Bakso is, today), the agent says so instead of inventing an answer. That
 grounding — not the chatbot — is the point.
 
-## Run it
+## Live site
+
+**https://gemmahadi.github.io/warung-sari-agentic/** — public GitHub Pages deployment (repo: https://github.com/Gemmahadi/warung-sari-agentic).
+
+## Run it locally
 
 Static site, no build step, no backend, no dependencies:
 
